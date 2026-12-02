@@ -2,7 +2,7 @@
 #include "camera.h"
 #include "canvas.h"
 #include "matrix3x3.h"
-#include "sphere.h"
+#include "shape.h"
 #include "vector3.h"
 #include "scene.h"
 #include <math.h>

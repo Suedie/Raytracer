@@ -1,4 +1,4 @@
-#include "sphere.h"
+#include "shape.h"
 #include "vector3.h"
 
 sphere construct_sphere(vector3 center_pos, float radius, pixel colour, float specular, float reflective) {

@@ -1,7 +1,7 @@
 #ifndef SCENE_H
 #define SCENE_H
 
-#include "sphere.h"
+#include "shape.h"
 #include "lights.h"
 
 typedef struct {

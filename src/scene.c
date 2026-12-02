@@ -1,6 +1,6 @@
 #include "scene.h"
 #include "lights.h"
-#include "sphere.h"
+#include "shape.h"
 #include <stdlib.h>
 
 scene *scene_create (void) {
