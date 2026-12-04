@@ -49,8 +49,26 @@ static intersect render_intersect_ray_triangle(vector3 origin, vector3 direction
 
 static intersect render_intersect_ray_plane(vector3 origin, vector3 direction, plane p) {
     vector3 normal = vector3_cross(p.direction_u, p.direction_v);
-    float t = vector3_dot(normal, vector3_sub(p.origin, origin)) / vector3_dot(normal, direction);
+    normal = vector3_normalize(normal);
+    float denom = vector3_dot(normal, direction);
+    //Ray is parallel to the plane: no hit (avoids dividing by zero and getting inf/NaN)
+    if (fabsf(denom) < 1e-6f) {
+        return (intersect) {INFINITY, INFINITY, false};
+    }
+    float t = vector3_dot(normal, vector3_sub(p.origin, origin)) / denom;
     if (t < 0) {
+        return (intersect) {INFINITY, INFINITY, false};
+    }
+    if (p.scalar_u == INFINITY && p.scalar_v == INFINITY) {
+        return (intersect) {t, t, true};
+    }
+    vector3 hit = vector3_add(origin, vector3_scale(t, direction));
+    vector3 offset = vector3_sub(hit, p.origin);
+
+    float a = vector3_dot(offset, p.direction_u) / vector3_dot(p.direction_u, p.direction_u);
+    float b = vector3_dot(offset, p.direction_v) / vector3_dot(p.direction_v, p.direction_v);
+
+    if (fabsf(a) > p.scalar_u || fabsf(b) > p.scalar_v) {
         return (intersect) {INFINITY, INFINITY, false};
     }
     return (intersect) {t, t, true};
