@@ -21,6 +21,7 @@ int main () {
     shape sphere_blue       = shape_construct_sphere((vector3) {2.0f, 0.0f, 4.0f}, 1.0f, (material) {pixel_create(0, 0, 255), 500, 0.3f});
     shape sphere_green      = shape_construct_sphere((vector3) {-2.0f, 0.0f, 4.0f}, 1.0f, (material) {pixel_create(0, 255, 0), 10, 0.4f});
     shape plane_yellow      = shape_construct_plane((vector3) {0.0f, -1.0f, 0.0f}, (vector3) {1.0f, 0.0f, 0.0f}, (vector3) {0.0f, 0.0f, 1.0f}, INFINITY, INFINITY, (material) {pixel_create(255, 255, 0), 1000, 0.5f});
+    shape plane_purple      = shape_construct_plane((vector3) {-2.0f, 0.0f, 6.0f}, (vector3) {0.0f, 1.0f, 0.0f}, (vector3) {1.0f, 0.0f, 0.0f}, 2.0f, 2.0f, (material) {pixel_create(128, 0, 128), 1000, 0.5f});
 
     scene *scen = scene_create();
     if (!scen) return 1;
@@ -29,6 +30,7 @@ int main () {
     scene_add_shape(scen, sphere_blue);
     scene_add_shape(scen, sphere_green);
     scene_add_shape(scen, plane_yellow);
+    scene_add_shape(scen, plane_purple);
 
     point_light pl = {{2.0f, 1.0f, 0.0f}, 0.6f};
 
