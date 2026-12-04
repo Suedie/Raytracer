@@ -5,19 +5,10 @@
 #include "vector3.h"
 
 typedef enum {
-    SPHERE,
-    TRIANGLE,
-    PLANE
+    SHAPE_SPHERE,
+    SHAPE_TRIANGLE,
+    SHAPE_PLANE
 } shape_type;
-
-typedef struct {
-    vector3 centre;
-    float radius;
-    float radius_sqr;
-    pixel colour;
-    float specular;
-    float reflective;
-} sphere;
 
 typedef struct {
     pixel colour;
@@ -26,12 +17,32 @@ typedef struct {
 } material;
 
 typedef struct {
+    vector3 centre;
+    float radius;
+    float radius_sqr;
+} sphere;
+
+typedef struct {
+
+} plane;
+
+typedef struct {
+    vector3 a;
+    vector3 b;
+    vector3 c;
+} triangle;
+
+typedef struct {
+    shape_type type;
+    material material;
     union {
         sphere sphere;
+        triangle triangle;
+        plane plane;
     };
 } shape;
 
-sphere construct_sphere(vector3 center_pos, float radius, pixel colour, float specular, float reflective);
-void set_radius(sphere *s, float radius);
+shape shape_construct_sphere(vector3 center_pos, float radius, material mat);
+void shape_set_radius(sphere *s, float radius);
 
 #endif

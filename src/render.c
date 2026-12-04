@@ -13,7 +13,7 @@
 //Changed from float to double because imprecision would make the giant sphere reflect on itself.
 //In future should switch back to float, replace giant sphere with floor plane, as float is
 //GPU optimised
-intersect render_intersect_ray_sphere (vector3 origin, vector3 direction, sphere s) {
+static intersect render_intersect_ray_sphere(vector3 origin, vector3 direction, sphere s) {
     /*vector3 center_to_origin = vector3_sub(origin, s.centre);
     
     float a = vector3_dot(direction, direction);
@@ -43,29 +43,53 @@ intersect render_intersect_ray_sphere (vector3 origin, vector3 direction, sphere
     return (intersect) {t1, t2, true};
 }
 
-static closest_intersect closest_intersecting_sphere(vector3 origin, scene *s, vector3 direction, float t_min, float t_max) {
+static intersect render_intersect_ray_triangle(vector3 origin, vector3 direction, triangle t) {
+    return (intersect) {0};
+}
+
+static intersect render_intersect_ray_plane(vector3 origin, vector3 direction, plane p) {
+    return (intersect) {0};
+}
+
+intersect render_intersect_ray_shape(vector3 origin, vector3 direction, shape sh) {
+    switch (sh.type) {
+        case SHAPE_SPHERE:
+            return render_intersect_ray_sphere(origin, direction, sh.sphere);
+            break;
+        case SHAPE_TRIANGLE:
+            return render_intersect_ray_triangle(origin, direction, sh.triangle);
+            break;
+        case SHAPE_PLANE:
+            return render_intersect_ray_plane(origin, direction, sh.plane);
+            break;
+        default:
+            return (intersect) {0};
+    }
+}
+
+static closest_intersect closest_intersecting_shape(vector3 origin, scene *s, vector3 direction, float t_min, float t_max) {
     float closest_t = INFINITY;
-    sphere *closest_sphere = NULL;
-    for (int i = 0; i < s->sphere_count; i++) {
-        intersect intersection = render_intersect_ray_sphere(origin, direction, s->spheres[i]);
+    shape *closest_shape = NULL;
+    for (int i = 0; i < s->shape_count; i++) {
+        intersect intersection = render_intersect_ray_shape(origin, direction, s->shapes[i]);
         if (!intersection.hit)  continue;
 
         if (intersection.t1 >= t_min && intersection.t1 <= t_max && intersection.t1 < closest_t) {
             closest_t = intersection.t1;
-            closest_sphere = &s->spheres[i];
+            closest_shape = &s->shapes[i];
         }
         if (intersection.t2 >= t_min && intersection.t2 <= t_max && intersection.t2 < closest_t) {
             closest_t = intersection.t2;
-            closest_sphere = &s->spheres[i];
+            closest_shape = &s->shapes[i];
         }
     }
 
-    return (closest_intersect) {closest_t, closest_sphere};
+    return (closest_intersect) {closest_t, closest_shape};
 }
 
 static bool is_occluded(vector3 origin, scene *s, vector3 direction, float t_min, float t_max, int *cache) {
     if (cache && *cache >= 0) {
-        intersect intersection = render_intersect_ray_sphere(origin, direction, s->spheres[*cache]);
+        intersect intersection = render_intersect_ray_shape(origin, direction, s->shapes[*cache]);
         if (intersection.hit) {
             if ((intersection.t1 >= t_min && intersection.t1 <= t_max) || (intersection.t2 >= t_min && intersection.t2 <= t_max)) {
                 return true;
@@ -74,11 +98,11 @@ static bool is_occluded(vector3 origin, scene *s, vector3 direction, float t_min
             *cache = -1;
         }
     }
-    for (int i = 0; i < s->sphere_count; i++) {
+    for (int i = 0; i < s->shape_count; i++) {
         if (cache && *cache == i) {
             continue;
         }
-        intersect intersection = render_intersect_ray_sphere(origin, direction, s->spheres[i]);
+        intersect intersection = render_intersect_ray_shape(origin, direction, s->shapes[i]);
         if (!intersection.hit) {
             continue;
         }
@@ -98,7 +122,7 @@ static vector3 reflect_ray(vector3 reflection, vector3 normal) {
     return vector3_sub(vector3_scale(2, vector3_scale(vector3_dot(normal, reflection), normal)), reflection);
 }
 
-float render_compute_lighting(scene *s, vector3 point, vector3 normal, vector3 view, float specular, int shadow_cache[]) {
+float render_compute_lighting(scene *s, vector3 point, vector3 normal, vector3 view, material mat, int shadow_cache[]) {
     float intensity = 0.0f;
 
     //Ambient
@@ -133,11 +157,11 @@ float render_compute_lighting(scene *s, vector3 point, vector3 normal, vector3 v
         }
 
         //Specular
-        if (specular != -1.0f) {
+        if (mat.specular != -1.0f) {
             vector3 reflection = reflect_ray(light_direction, normal);
             float r_dot_v = vector3_dot(reflection, view);
             if (r_dot_v > 0) {
-                intensity += s->scene_lights.point_lights[i].intensity * powf(r_dot_v / (vector3_length(reflection) * vector3_length(view)), specular);
+                intensity += s->scene_lights.point_lights[i].intensity * powf(r_dot_v / (vector3_length(reflection) * vector3_length(view)), mat.specular);
             }
         }
 
@@ -146,20 +170,20 @@ float render_compute_lighting(scene *s, vector3 point, vector3 normal, vector3 v
 }
 
 pixel render_trace_ray (vector3 origin, scene *s, vector3 direction, float t_min, float t_max, int recursion_depth, int shadow_cache[]) {
-    closest_intersect result = closest_intersecting_sphere(origin, s, direction, t_min, t_max);
+    closest_intersect result = closest_intersecting_shape(origin, s, direction, t_min, t_max);
     float closest_t = result.closest_t;
-    sphere *closest_sphere = result.closest_sphere;
+    shape *closest_shape = result.closest_shape;
 
-    if (closest_sphere == NULL) {
+    if (closest_shape == NULL) {
         return BACKGROUND_COLOUR;
     }
 
     vector3 point = vector3_add(origin, vector3_scale(closest_t, direction));
-    vector3 normal = vector3_sub(point, closest_sphere->centre);
+    vector3 normal = vector3_sub(point, closest_shape->sphere.centre);
     normal = vector3_scale(1.0f / vector3_length(normal), normal);
-    pixel local_colour = pixel_scalar_multiply(render_compute_lighting(s, point, normal, vector3_scale(-1.0f, direction), closest_sphere->specular, shadow_cache), closest_sphere->colour);
+    pixel local_colour = pixel_scalar_multiply(render_compute_lighting(s, point, normal, vector3_scale(-1.0f, direction), closest_shape->material, shadow_cache), closest_shape->material.colour);
 
-    float reflection = closest_sphere->reflective;
+    float reflection = closest_shape->material.reflective;
     if (reflection <= 0.0f || recursion_depth <= 0) {
         return local_colour;
     }

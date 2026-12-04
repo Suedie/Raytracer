@@ -5,14 +5,14 @@
 #include "lights.h"
 
 typedef struct {
-    sphere *spheres;
-    int sphere_count;
-    int sphere_capacity;
+    shape *shapes;
+    int shape_count;
+    int shape_capacity;
 
     lights scene_lights;
 } scene;
 
 scene *scene_create (void);
-void scene_add_sphere (scene *s, sphere sp);
+void scene_add_shape (scene *s, shape sh);
 
 #endif

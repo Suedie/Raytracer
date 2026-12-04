@@ -16,18 +16,18 @@ int main () {
     canvas *canv = canvas_create(1920, 1080);
     if (!canv) return 1;
 
-    sphere sphere_red       = construct_sphere((vector3) {0.0f, -1.0f, 3.0f}, 1.0f, pixel_create(255, 0, 0), 500, 0.2f);
-    sphere sphere_blue      = construct_sphere((vector3) {2.0f, 0.0f, 4.0f}, 1.0f, pixel_create(0, 0, 255), 500, 0.3f);
-    sphere sphere_green     = construct_sphere((vector3) {-2.0f, 0.0f, 4.0f}, 1.0f, pixel_create(0, 255, 0), 10, 0.4f);
-    sphere sphere_yellow    = construct_sphere((vector3) {0.0f, -5001.0f, 0.0f}, 5000.0f, pixel_create(255, 255, 0), 1000, 0.5f);
+    shape sphere_red       = shape_construct_sphere((vector3) {0.0f, -1.0f, 3.0f}, 1.0f, (material) {pixel_create(255, 0, 0), 500, 0.2f});
+    shape sphere_blue      = shape_construct_sphere((vector3) {2.0f, 0.0f, 4.0f}, 1.0f, (material) {pixel_create(0, 0, 255), 500, 0.3f});
+    shape sphere_green     = shape_construct_sphere((vector3) {-2.0f, 0.0f, 4.0f}, 1.0f, (material) {pixel_create(0, 255, 0), 10, 0.4f});
+    shape sphere_yellow    = shape_construct_sphere((vector3) {0.0f, -5001.0f, 0.0f}, 5000.0f, (material) {pixel_create(255, 255, 0), 1000, 0.5f});
 
     scene *scen = scene_create();
     if (!scen) return 1;
 
-    scene_add_sphere(scen, sphere_red);
-    scene_add_sphere(scen, sphere_blue);
-    scene_add_sphere(scen, sphere_green);
-    scene_add_sphere(scen, sphere_yellow);
+    scene_add_shape(scen, sphere_red);
+    scene_add_shape(scen, sphere_blue);
+    scene_add_shape(scen, sphere_green);
+    scene_add_shape(scen, sphere_yellow);
 
     point_light pl = {{2.0f, 1.0f, 0.0f}, 0.6f};
 
