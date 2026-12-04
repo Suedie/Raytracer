@@ -44,11 +44,16 @@ static intersect render_intersect_ray_sphere(vector3 origin, vector3 direction, 
 }
 
 static intersect render_intersect_ray_triangle(vector3 origin, vector3 direction, triangle t) {
-    return (intersect) {0};
+    return (intersect) {INFINITY, INFINITY, false};
 }
 
 static intersect render_intersect_ray_plane(vector3 origin, vector3 direction, plane p) {
-    return (intersect) {0};
+    vector3 normal = vector3_cross(p.direction_u, p.direction_v);
+    float t = vector3_dot(normal, vector3_sub(p.origin, origin)) / vector3_dot(normal, direction);
+    if (t < 0) {
+        return (intersect) {INFINITY, INFINITY, false};
+    }
+    return (intersect) {t, t, true};
 }
 
 intersect render_intersect_ray_shape(vector3 origin, vector3 direction, shape sh) {
@@ -169,7 +174,7 @@ float render_compute_lighting(scene *s, vector3 point, vector3 normal, vector3 v
     return intensity;
 }
 
-pixel render_trace_ray (vector3 origin, scene *s, vector3 direction, float t_min, float t_max, int recursion_depth, int shadow_cache[]) {
+pixel render_trace_ray(vector3 origin, scene *s, vector3 direction, float t_min, float t_max, int recursion_depth, int shadow_cache[]) {
     closest_intersect result = closest_intersecting_shape(origin, s, direction, t_min, t_max);
     float closest_t = result.closest_t;
     shape *closest_shape = result.closest_shape;
@@ -179,7 +184,7 @@ pixel render_trace_ray (vector3 origin, scene *s, vector3 direction, float t_min
     }
 
     vector3 point = vector3_add(origin, vector3_scale(closest_t, direction));
-    vector3 normal = vector3_sub(point, closest_shape->sphere.centre);
+    vector3 normal = shape_normal(point, closest_shape);
     normal = vector3_scale(1.0f / vector3_length(normal), normal);
     pixel local_colour = pixel_scalar_multiply(render_compute_lighting(s, point, normal, vector3_scale(-1.0f, direction), closest_shape->material, shadow_cache), closest_shape->material.colour);
 
@@ -194,7 +199,7 @@ pixel render_trace_ray (vector3 origin, scene *s, vector3 direction, float t_min
     return pixel_add(pixel_scalar_multiply(1.0f - reflection, local_colour), pixel_scalar_multiply(reflection, reflected_colour));
 }
 
-void render_scene_to_canvas (canvas *cv, camera *cam, scene *s, bool subsampling) {
+void render_scene_to_canvas(canvas *cv, camera *cam, scene *s, bool subsampling) {
     vector3 camera_forward = vector3_normalize(cam->direction);
     vector3 camera_right = vector3_normalize(vector3_cross(vector3_normalize(cam->up_direction), camera_forward));
     vector3 camera_up = vector3_cross(camera_forward, camera_right);
