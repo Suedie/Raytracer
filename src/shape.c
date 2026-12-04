@@ -5,14 +5,20 @@ shape shape_construct_sphere(vector3 center_pos, float radius, material mat) {
     return (shape) {
         .type = SHAPE_SPHERE,
         .material = mat,
-        .sphere = (sphere) {center_pos, radius, radius * radius}};
+        .sphere = (sphere) {center_pos, radius, radius * radius}
+    };
 }
 
-shape shape_construct_plane(vector3 origin, vector3 direction_u, vector3 direction_v, material mat) {
+shape shape_construct_plane(vector3 origin, vector3 direction_u, vector3 direction_v, float scalar_u, float scalar_v, material mat) {
     return (shape) {
         .type = SHAPE_PLANE,
         .material = mat,
-        .plane = (plane) {.origin = origin, .direction_u = direction_u, .direction_v = direction_v}};
+        .plane = (plane) {.origin = origin,
+            .direction_u = direction_u,
+            .direction_v = direction_v,
+            .scalar_u = scalar_u,
+            .scalar_v = scalar_v}
+        };
 }
 
 void shape_set_sphere_radius(sphere *sp, float radius) {
