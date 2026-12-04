@@ -23,7 +23,11 @@ typedef struct {
 } sphere;
 
 typedef struct {
-
+    vector3 origin;
+    float scalar_u;
+    vector3 direction_u;
+    float scalar_v;
+    vector3 direction_v;
 } plane;
 
 typedef struct {
@@ -43,6 +47,8 @@ typedef struct {
 } shape;
 
 shape shape_construct_sphere(vector3 center_pos, float radius, material mat);
-void shape_set_radius(sphere *s, float radius);
+shape shape_construct_plane(vector3 origin, vector3 direction_u, vector3 direction_v, material mat);
+void shape_set_sphere_radius(sphere *sp, float radius);
+vector3 shape_normal(vector3 point, const shape *sh);
 
 #endif
